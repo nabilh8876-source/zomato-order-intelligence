@@ -8,3 +8,6 @@ raw = pd.read_csv("data/orders.csv", keep_default_na=False, na_values=[""])
 
 clean, log = clean_orders(raw)
 print(log.to_string(index=False))
+# Temporary checks for cleaning step 2 (we'll remove these later)
+print(clean["city"].value_counts())
+print(clean["weather"].value_counts(dropna=False))
