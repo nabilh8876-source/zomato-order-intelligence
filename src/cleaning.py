@@ -8,7 +8,6 @@ MISSING_COLS = ["distance_km", "prep_time_min", "rider_load", "weather"]
 # The columns that hold text in the raw file
 TEXT_COLS = ["order_ts", "city", "order_value_inr", "weather", "payment_mode"]
 
-
 def log_state(df, step, log):
     """Record the row count and missing-cell count at this point."""
     log.append({
@@ -16,7 +15,6 @@ def log_state(df, step, log):
         "rows": len(df),
         "missing_cells": int(df[MISSING_COLS].isna().sum().sum()),
     })
-
 
 def clean_orders(df):
     """Apply the cleaning steps in order. Return the cleaned table and the log."""
@@ -34,5 +32,13 @@ def clean_orders(df):
     df["city"] = df["city"].replace({"Bangalore": "Bengaluru"})
     df.loc[df["weather"] == "NA", "weather"] = np.nan
     log_state(df, "2. standardise text", log)
+
+    # Cleaning step 3: fix the types
+    # 3a. Prices: remove "INR", commas and spaces, then turn the text into a number
+    price = df["order_value_inr"].str.replace("INR", "")
+    price = price.str.replace(",", "")
+    price = price.str.strip()
+    df["order_value_inr"] = price.astype(float)
+    log_state(df, "3. fix types", log)
 
     return df, pd.DataFrame(log)
