@@ -46,4 +46,10 @@ def clean_orders(df):
     df["order_ts"] = dash_dates.fillna(slash_dates)
     log_state(df, "3. fix types", log)
 
+    # Cleaning step 4: remove impossible rows (0 items or a negative distance)
+    zero_items = df["items"] == 0
+    negative_distance = df["distance_km"] < 0
+    df = df[~(zero_items | negative_distance)].reset_index(drop=True)
+    log_state(df, "4. remove impossible rows", log)
+
     return df, pd.DataFrame(log)
