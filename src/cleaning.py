@@ -39,6 +39,11 @@ def clean_orders(df):
     price = price.str.replace(",", "")
     price = price.str.strip()
     df["order_value_inr"] = price.astype(float)
+
+    # 3b. Dates: two styles, so read each style with its exact format
+    dash_dates = pd.to_datetime(df["order_ts"], format="%Y-%m-%d %H:%M", errors="coerce")
+    slash_dates = pd.to_datetime(df["order_ts"], format="%d/%m/%Y %H:%M", errors="coerce")
+    df["order_ts"] = dash_dates.fillna(slash_dates)
     log_state(df, "3. fix types", log)
 
     return df, pd.DataFrame(log)
