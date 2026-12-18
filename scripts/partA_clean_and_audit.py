@@ -2,7 +2,7 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from src.cleaning import clean_orders
+from src.cleaning import clean_orders, flag_outliers
 
 # Load exactly as the brief says: keep the text "NA", but treat empty cells as missing
 raw = pd.read_csv("data/orders.csv", keep_default_na=False, na_values=[""])
@@ -30,3 +30,13 @@ print("All checks passed. Cleaned rows:", len(clean))
 train, test = train_test_split(clean, test_size=0.2, random_state=42, stratify=clean["cancelled"])
 print("Train rows:", len(train), "| Test rows:", len(test))
 print("Cancel rate - train:", round(train["cancelled"].mean(), 4), "| test:", round(test["cancelled"].mean(), 4))
+
+# Task 4b: mark unusual order values, with fences from the training set only
+train, test, low_fence, high_fence = flag_outliers(train, test)
+print("Outlier fences (INR):", round(low_fence, 2), "to", round(high_fence, 2))
+print("Outliers - train:", train["is_value_outlier"].sum(), "| test:", test["is_value_outlier"].sum())
+
+# Task 4c: save both sets now, with the flag and with their missing values still in place
+train.to_csv("data/train.csv", index=False, lineterminator="\n")
+test.to_csv("data/test.csv", index=False, lineterminator="\n")
+print("Saved data/train.csv and data/test.csv")

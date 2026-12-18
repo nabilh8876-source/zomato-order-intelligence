@@ -53,3 +53,19 @@ def clean_orders(df):
     log_state(df, "4. remove impossible rows", log)
 
     return df, pd.DataFrame(log)
+
+def flag_outliers(train, test):
+    """Mark unusual order values, using IQR fences learned from the training set only."""
+    q1 = train["order_value_inr"].quantile(0.25)
+    q3 = train["order_value_inr"].quantile(0.75)
+    iqr = q3 - q1
+    low_fence = q1 - 1.5 * iqr
+    high_fence = q3 + 1.5 * iqr
+
+    # 1 = outside the fences, 0 = inside. Every row stays; we only mark it.
+    train_value = train["order_value_inr"]
+    test_value = test["order_value_inr"]
+    train["is_value_outlier"] = ((train_value < low_fence) | (train_value > high_fence)).astype(int)
+    test["is_value_outlier"] = ((test_value < low_fence) | (test_value > high_fence)).astype(int)
+
+    return train, test, low_fence, high_fence
