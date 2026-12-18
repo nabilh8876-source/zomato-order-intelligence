@@ -17,7 +17,7 @@ def log_state(df, step, log):
     })
 
 def clean_orders(df):
-    """Apply the cleaning steps in order. Return the cleaned table and the log."""
+    """Apply the cleaning steps in order. Return the cleaned table and the log (a list of rows)."""
     log = []
     log_state(df, "raw", log)
 
@@ -52,7 +52,7 @@ def clean_orders(df):
     df = df[~(zero_items | negative_distance)].reset_index(drop=True)
     log_state(df, "4. remove impossible rows", log)
 
-    return df, pd.DataFrame(log)
+    return df, log
 
 def flag_outliers(train, test):
     """Mark unusual order values, using IQR fences learned from the training set only."""
@@ -69,3 +69,20 @@ def flag_outliers(train, test):
     test["is_value_outlier"] = ((test_value < low_fence) | (test_value > high_fence)).astype(int)
 
     return train, test, low_fence, high_fence
+
+def impute_train_test(train, test):
+    """Fill the blanks with values learned from the training set only."""
+    fill_values = {
+        "distance_km": float(train["distance_km"].median()),
+        "prep_time_min": float(train["prep_time_min"].median()),
+        "rider_load": float(train["rider_load"].median()),
+        "weather": train["weather"].mode()[0],
+    }
+    train = train.fillna(fill_values)
+    test = test.fillna(fill_values)
+
+    # The brief asks for a check that nothing is missing any more
+    assert train.isna().sum().sum() == 0, "train still has missing values"
+    assert test.isna().sum().sum() == 0, "test still has missing values"
+
+    return train, test, fill_values
