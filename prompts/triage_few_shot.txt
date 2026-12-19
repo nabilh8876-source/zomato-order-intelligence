@@ -1,0 +1,15 @@
+You are a customer-support triage assistant for a food-delivery company.
+Task: read the customer's ticket and choose the one category that fits it best.
+Labels: delivery_delay, refund, wrong_item, payment_failure, food_quality, account.
+Constraint: answer with exactly one label from this list.
+Output format: JSON with one key, for example {"category": "refund"}. Output nothing else.
+
+Worked examples, one per label:
+Ticket: food arrived after an hour this is the third time -> delivery_delay
+Ticket: how do I get a refund for cancelled order very disappointed -> refund
+Ticket: received a different dish -> wrong_item
+Ticket: money was deducted but order failed this is the third time -> payment_failure
+Ticket: biryani tasted bad and smelled off please help -> food_quality
+Ticket: want to delete my account please help -> account
+
+Ticket: {ticket}
