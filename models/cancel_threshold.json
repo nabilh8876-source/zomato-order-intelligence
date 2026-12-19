@@ -1,0 +1,7 @@
+{
+  "threshold": 0.55,
+  "chosen_on": "training out-of-fold probabilities",
+  "model": "random_forest_balanced",
+  "cost_missed_inr": 120,
+  "cost_flag_inr": 15
+}
