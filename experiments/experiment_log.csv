@@ -1,0 +1,14 @@
+run_id,model,data_version,params_json,cv_rmse_mean,cv_rmse_std,val_rmse,test_rmse,test_mae,test_r2,notes
+linear,LinearRegression,00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d,{},5.989,0.1581,6.0165,,,,plain least squares
+knn_best,KNeighborsRegressor,00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d,"{""n_neighbors"": 13}",7.7085,0.2387,7.659,,,,k with the lowest mean CV RMSE
+ridge,Ridge,00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d,"{""alpha"": 1.0}",5.989,0.1584,6.0163,,,,GridSearchCV
+lasso,Lasso,00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d,"{""alpha"": 0.01}",5.9856,0.1577,6.0117,,,,GridSearchCV
+elasticnet,ElasticNet,00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d,"{""alpha"": 0.0031622776601683794, ""l1_ratio"": 0.8}",5.9884,0.1595,6.0146,,,,GridSearchCV
+random_forest,RandomForestRegressor,00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d,"{""n_estimators"": 300}",6.369,0.1514,6.3416,,,,unlimited trees; too large to save
+random_forest_small,RandomForestRegressor,00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d,"{""n_estimators"": 200, ""min_samples_leaf"": 10}",6.2444,0.1298,6.2336,,,,size-limited
+xgboost_early_stopped,XGBRegressor,00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d,"{""n_estimators"": 128, ""learning_rate"": 0.05, ""max_depth"": 4, ""subsample"": 0.8, ""colsample_bytree"": 0.8, ""random_state"": 42}",6.0866,0.1564,6.0963,,,,n_estimators = best_iteration + 1
+grid_search_best,XGBRegressor,00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d,"{""max_depth"": 4, ""min_child_weight"": 5}",6.0852,0.1563,6.0928,,,,GridSearchCV over XGBoost
+random_search_best,RandomForestRegressor,00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d,"{""min_samples_leaf"": 5, ""max_features"": 1.0, ""max_depth"": 8}",6.2348,0.132,6.2076,,,,"RandomizedSearchCV over random forest, n_iter=20"
+variant_raw_features,XGBRegressor,00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d,"{""n_estimators"": 128, ""learning_rate"": 0.05, ""max_depth"": 4, ""subsample"": 0.8, ""colsample_bytree"": 0.8, ""random_state"": 42}",6.5686,0.1449,6.565,,,,feature variant: no engineered features
+variant_plus_operational,XGBRegressor,00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d,"{""n_estimators"": 128, ""learning_rate"": 0.05, ""max_depth"": 4, ""subsample"": 0.8, ""colsample_bytree"": 0.8, ""random_state"": 42}",4.9618,0.1403,4.9458,,,,"feature variant: adds prep_time_min and rider_load, which are unknown at estimate time"
+FINAL,Lasso,00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d,"{""alpha"": 0.01}",5.9856,0.1577,6.0117,6.105,4.6581,0.8287,"chosen: lasso, refit on the full training set"
