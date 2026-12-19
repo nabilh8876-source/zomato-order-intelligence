@@ -52,3 +52,8 @@
 | Mumbai    |             30.11 |
 | Pune      |             30.02 |
 <!-- task5_over_60:end -->
+
+
+<!-- task6_numpy_check:start -->
+- Largest absolute difference between NumPy and pandas: means 2.842170943040401e-14, percentages 0.0
+<!-- task6_numpy_check:end -->
