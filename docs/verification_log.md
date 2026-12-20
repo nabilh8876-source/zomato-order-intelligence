@@ -56,6 +56,9 @@ All API checks passed.
 ```
 <!-- traffic:end -->
 
+Why P99 matters: the average hides slow outliers; P99 shows how long the slowest 1 percent of requests take, and at our volume that is still many customers waiting at checkout, so it is the number to keep low.
+
+
 
 <!-- gates_pass:start -->
 ## Release gates on `data\train.csv` (passing run)
@@ -81,6 +84,9 @@ Exit code: 0
 
 Exit code: 1
 <!-- gates_fail:end -->
+
+Why the 5 percent minimum: if fewer than 5 percent of the training rows are cancellations, the model has too few positive examples to learn from and a 'never cancelled' model looks good, so the gate stops the release. It is configurable (`--min-minority`) because a naturally balanced target would need a different rule.
+
 
 
 <!-- uvicorn_health:start -->

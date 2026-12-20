@@ -13,6 +13,10 @@
 Chosen K: 3
 <!-- task1_k_table:end -->
 
+## Why K = 3
+The elbow is clear at K = 3: inertia falls from 3,587 at K = 2 to 900.6 at K = 3 and then only slowly (811.8 at K = 4). K = 3 also has by far the highest Dunn index (0.3342, against 0.174 at K = 2 and below 0.03 for K = 4 to 7), so the three groups are compact and well separated.
+
+
 
 <!-- task2_profiles:start -->
 |   segment |   customers |   monthly_orders |   avg_order_value_inr |   promo_share |   late_night_share |
@@ -21,6 +25,12 @@ Chosen K: 3
 |         1 |         842 |             3.06 |                280.62 |          0.1  |               0.05 |
 |         2 |         620 |             9.01 |                421.31 |          0.45 |               0.1  |
 <!-- task2_profiles:end -->
+
+## Segments and actions
+- Segment 0, "Late-night premium" (338 customers): the highest basket value (647 INR) and 40 percent late-night orders. Action: late-night promotions of premium restaurants and faster late-night delivery.
+- Segment 1, "Occasional light users" (842 customers): about 3 orders a month at 281 INR, rarely late at night or on promo. Action: free-delivery nudges and re-engagement offers to raise frequency.
+- Segment 2, "Frequent deal seekers" (620 customers): about 9 orders a month and 45 percent promo use. Action: a loyalty programme that rewards frequency, so they stay without needing ever-larger discounts.
+
 
 
 <!-- task2_pca:start -->
@@ -42,6 +52,10 @@ Centroids in PCA space:
 |         2 |  1.27  | -1.27 |
 <!-- task2_pca:end -->
 
+## PCA limitation
+Two components keep 93.87 percent of the variance and three are needed for 95 percent, so a 2-D plot hides some differences: segments that look close in 2-D may be separated along PC3 and PC4. The components are also mixtures of the four features, so they are harder to explain to a business team than the original columns.
+
+
 
 <!-- task3_detectors:start -->
 - Recall denominator: the 120 planted anomalies still present after cleaning (out of 120), in 11960 orders (train + test, blanks filled with medians).
@@ -61,6 +75,10 @@ Centroids in PCA space:
 | IsolationForest, contamination 0.01  |       120 |              117 |       0.975 |    0.975 | 0.975  |
 | IsolationForest, contamination 0.02  |       240 |              120 |       0.5   |    1     | 0.6667 |
 <!-- task4_sensitivity:end -->
+
+## Which method to deploy
+On my own table the z-score rule on `order_value_inr` is the best here: it flagged 120 orders, all 120 planted anomalies (F1 1.0), while the IQR fences over-flag (156 flagged, precision 0.77) and the isolation forest at 0.01 finds 117 (F1 0.975); at 0.005 it misses half and at 0.02 precision drops to 0.5. A z-score rule fails when the data are strongly skewed or when many extreme values inflate the mean and standard deviation and mask each other. Those conditions are present (order_value_inr skewness 10.578 in Part A), but the planted baskets are so extreme that they still exceed |z| > 3. I would deploy the z-score rule for very large baskets and keep the isolation forest as a check for unusual combinations across the five features.
+
 
 
 <!-- task5_cf:start -->

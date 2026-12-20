@@ -10,6 +10,10 @@
 - A no-skill model's PR-AUC equals the positive rate, 0.0656.
 <!-- task9_counts:end -->
 
+## Why accuracy is misleading here
+Only 6.56 percent of test orders are cancelled, so a model that always predicts "not cancelled" still scores 93.44 percent accuracy while catching no cancellations. Default logistic regression falls into the same trap: precision 0.70 because it barely flags anything, but recall 0.0446, so it misses over 95 percent of real cancellations. We therefore judge models by PR-AUC, where a no-skill model scores only 0.0656, because it measures how well the rare cancellations are found without flooding the team with false alarms.
+
+
 
 <!-- task10_leakage:start -->
 - Test ROC-AUC with the two leaky columns added: 0.9976
@@ -23,6 +27,10 @@
 | prep_time_min         | excluded   | actual kitchen time is known only after cooking                                  |
 | rider_load            | excluded   | no rider is assigned when the risk is scored                                     |
 <!-- task10_leakage:end -->
+
+## Why the leaky columns give ROC-AUC 0.998
+With the two leaky columns the test ROC-AUC jumps to 0.9976 because they give the answer away after the fact: `refund_issued` is 1 for every cancelled order, and `delivery_time_min` is blank whenever an order is cancelled because it is never delivered. The model would be learning from outcomes instead of the risk signals available when the order is placed.
+
 
 
 <!-- task11_logistic:start -->
@@ -142,6 +150,10 @@ Chosen by the rule (highest mean PR-AUC): **random_forest_balanced**
 |        0.5  | 1833 |  402 |   71 |   86 |      0.1762 |   0.5478 | 0.2667 |         6082.78 |
 <!-- task14_threshold:end -->
 
+## Why the threshold is 0.55
+Instead of the default 0.50 we tried thresholds from 0.05 to 0.95 on training out-of-fold predictions and kept the cheapest, 0.55. On the test set it costs 5,994.98 INR per 1,000 orders, less than 0.50 (6,082.78), flagging nobody (7,876.25) or flagging everyone (14,015.47).
+
+
 
 <!-- task15_shap:start -->
 Global importance (mean |SHAP|, log-odds):
@@ -162,6 +174,10 @@ Three test orders (contributions are in log-odds; the sum check passed within 1e
 | nearest the median |     101701 | 0.2422 |                0.1854 | num__order_value_inr -0.531, cat__payment_mode_cod -0.310, cat__cuisine_South Indian -0.242 |
 | lowest risk        |     108288 | 0.0059 |                0.1854 | num__order_value_inr -1.856, num__rating -0.846, num__distance_km -0.571                    |
 <!-- task15_shap:end -->
+
+## What the SHAP results show
+Distance (`num__distance_km`, mean |SHAP| 0.5262), basket value (`num__order_value_inr`, 0.5000) and cash on delivery (`cat__payment_mode_cod`, 0.4166) are the top three drivers of cancellation risk, followed by promo use and the restaurant's average prep time. Single orders confirm it: the highest-risk order (95.7 percent) is pushed up by long distance (+1.075), cash on delivery (+0.675) and basket value, while the lowest-risk order (0.6 percent) is pulled down by its basket value (-1.856), a high rating (-0.846) and a short distance.
+
 
 
 <!-- task16_artefact:start -->

@@ -66,3 +66,8 @@
 
 - Same test set (2392 orders) for both. Flagging nobody would cost 7876.25 INR per 1,000 orders.
 <!-- task21_comparison:end -->
+
+## Recommendation: which model to serve
+We should serve the balanced random forest, not the neural network. On the same 2,392 test orders the forest is better on all four measures: PR-AUC 0.2454 vs 0.2078, recall 0.4904 vs 0.4841, precision 0.1959 vs 0.1708, and cost 5,994.98 INR per 1,000 orders vs 6,377.51, a saving of 382.53 INR per 1,000 orders (and 1,881.27 INR against flagging nobody at 7,876.25).
+The forest is also easier to trust and to run. SHAP shows which features drive each prediction, while the network is a black box and needs PyTorch installed and maintained just to serve it. The network does not earn a place next to the tree model.
+

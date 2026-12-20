@@ -20,6 +20,10 @@
 | rider_load        | excluded   | no rider is assigned yet when the customer sees the estimate                             |
 <!-- task2_leakage:end -->
 
+## What the leakage register shows
+The register removes columns that are identifiers (`order_id`, `customer_id`), audit flags (`is_value_outlier`) or outcomes known only after the order (`delivery_time_min`, `cancelled`, `refund_issued`). It also drops actual kitchen time (`prep_time_min`) and `rider_load`, using the restaurant's average prep time instead, because no food is cooked and no rider is assigned when the ETA is shown. The operational variant that includes them reaches CV RMSE 4.962 min, which shows how much future information they would leak.
+
+
 
 <!-- task2_rank:start -->
 - Rank check: rank 30, columns + 1 = 30 (they match)
@@ -85,6 +89,10 @@ Lasso coefficients exactly zero: 4 (cat__city_Mumbai, cat__payment_mode_cod, cat
 |      5 | cat__weather_clear        |                0.0414 | cat__distance_band_0-3 km |               0.346 |
 <!-- task5_importance:end -->
 
+## What the importance table says
+This table comes from the XGBoost model fitted on the training part (not the served lasso). Distance matters most by far: shuffling `num__distance_km` raises the RMSE by 8.508 min, followed by the restaurant's average prep time (+2.901), clear weather (+1.155) and peak hours (+0.820). The built-in gain ranking tells the same story, with distance and the distance bands in the top places. This also explains why orders with missing distance have a much higher test RMSE (14.224 min against 5 to 7 min when distance is known).
+
+
 
 <!-- task6_log:start -->
 | run_id                   | model                 | params_json                                                                                                                 |   cv_rmse_mean |   cv_rmse_std |   val_rmse |   test_rmse |   test_mae |   test_r2 | notes                                                                                  |
@@ -111,6 +119,10 @@ Lasso coefficients exactly zero: 4 (cat__city_Mumbai, cat__payment_mode_cod, cat
 - 58.6% below the baseline test RMSE of 14.750; success criterion met: True
 - data_version (SHA-256 of data/train.csv): 00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d
 <!-- task6_final:end -->
+
+## Why we chose lasso
+We chose lasso (alpha 0.01) because it had the lowest cross-validation RMSE (5.986 min) among the models that can ship. On the test set it reached RMSE 6.105 min, 58.6 percent better than the 14.750 min baseline and well inside the 10.325 min target. It sets 4 unhelpful features to zero and fits in a 4.0 KB file, unlike the unlimited random forest, which is too large to save, or the operational variant, which uses information we do not have at estimate time.
+
 
 
 <!-- task7_residuals:start -->

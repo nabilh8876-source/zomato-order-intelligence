@@ -102,6 +102,13 @@ Dense = TF-IDF vectors with cosine similarity (fallback for all-MiniLM-L6-v2). R
 Best retriever (highest MRR, then hit rate): **dense**
 <!-- task3_metrics:end -->
 
+## Why dense retrieval is best
+Dense retrieval (TF-IDF vectors with cosine similarity, the stand-in for embeddings) had the highest MRR, 0.698, against BM25 0.630 and hybrid 0.693 (the re-ranked row equals hybrid because no cross-encoder was available). All methods found the right policy in the top 3 for 12 of 16 questions, but dense ranked it higher more often.
+
+## Why the 4 misses happened
+The four misses (`ZPOL-DL-02`, `ZPOL-AC-01`, `ZPOL-QL-01`, `ZPOL-QL-02`) happened because the customer used different words from the policy. TF-IDF matches words, not meaning, so phrases like "personal data erased" or "allergic to peanuts" shared too few words with the formal policy text, and the right document did not reach the top 3.
+
+
 
 <!-- task4_sweep:start -->
 |   threshold |   golden_answered |   oos_refused |   combined |
@@ -212,5 +219,9 @@ Mean judge score per dimension (stub judge: word overlap with the expected polic
 | On which weekday do partners receive payouts?                                      | yes                  | answered    |                5 | Restaurant partners are paid out every Tuesday for orders completed in the previous week.                               |
 | Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | yes                  | answered    |                5 | Gold members get free delivery on orders above INR 199 within 5 km of the restaurant.                                   |
 
-- Human grades: add data/human_grades.json with your accuracy grade (1-5) for 8 answers, then re-run.
+- Your grades for 8 answers vs the judge: mean absolute difference 0.50, share within one point 88%
 <!-- task6_judge:end -->
+
+## What my grades vs the judge show
+The word-overlap judge is too blunt for customer support. For "I never received the paneer roll" and "How long until my cancelled order's money comes back?" the system returned the wrong policy, but because the wrong sentence shared words with the expected one the judge gave 2; I gave 1 and 2. For refusals the judge always gives 1, while I gave 2 and 3 to the rider and cash-order refusals, because refusing is safer than a wrong answer. When the right policy was returned word for word (9 of 16 questions), the judge gave 5, and I agreed on the three of those I graded.
+

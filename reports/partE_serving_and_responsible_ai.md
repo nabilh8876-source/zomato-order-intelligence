@@ -30,6 +30,10 @@ Shifted copy vs training:
 | weather         |       nan      |     nan      | 0.2328 |           4 | significant | categories: clear, rain, heavy_rain, missing |
 <!-- task5_drift:end -->
 
+## Retraining rule
+Retrain the models whenever the PSI of any monitored input is above 0.2 (as for `distance_km` at 4.8945 and `weather` at 0.2328 in the shifted check). If PSI is between 0.1 and 0.2, put the feature on watch and collect fresh labelled orders so the model can be retrained before accuracy drops.
+
+
 
 <!-- task6_fairness:start -->
 Threshold 0.55 on the test set.
@@ -46,6 +50,10 @@ Threshold 0.55 on the test set.
 - Equal-opportunity difference (max - min true-positive rate): 0.3177
 - Selection ratio (min / max selection rate): 0.748 - below 0.80, flagged
 <!-- task6_fairness:end -->
+
+## Fairness fix
+The city selection ratio is 0.748 (Delhi flagged at 14.67 percent against Mumbai at 19.62 percent), below the 0.80 four-fifths rule. One mitigation is a threshold per city, tuned so every city is flagged at a similar rate and Bengaluru's true-positive rate (0.303) moves closer to the others; the alternative is to drop `city` as a feature and check that the gap shrinks.
+
 
 
 <!-- task6_oversight:start -->
