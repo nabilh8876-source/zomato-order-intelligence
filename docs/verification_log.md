@@ -81,3 +81,27 @@ Exit code: 0
 
 Exit code: 1
 <!-- gates_fail:end -->
+
+
+<!-- uvicorn_health:start -->
+## Container and Uvicorn run
+
+Docker could not be installed on this machine, so the image build could not be executed. The `Dockerfile` is committed and the same API was run locally with Uvicorn:
+
+```
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+INFO:     Started server process [17904]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:64874 - "GET /health HTTP/1.1" 200 OK
+```
+
+Calling `/health` on that server:
+
+```
+status 200
+{
+  "status": "ok"
+}
+```
+<!-- uvicorn_health:end -->
